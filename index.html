@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta name="google-site-verification" content="74NNsvzJQs--W19ad6HEFTovW1o6RfQRg2viS9iXuZI" />   <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EarnMyCoupon - P2P Coupon Marketplace</title>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.344.0/dist/umd/lucide.min.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: rgba(30, 41, 59, 0.7);
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --border: rgba(51, 65, 85, 0.5);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+        
+        body { 
+            background-color: var(--bg-primary); 
+            color: var(--text-main); 
+            min-height: 100vh; 
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated Ticket Background */
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .bg-bubble {
+            position: absolute;
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(56, 189, 248, 0.04));
+            border-radius: 6px;
+            animation: floatUp 14s infinite linear;
+            bottom: -100px;
+            border: 1px dashed rgba(56, 189, 248, 0.1);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        header { 
+            background-color: #0f172a; 
+            border-bottom: 1px solid var(--border); 
+            padding: 1rem 1.5rem; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: sticky; 
+            top: 0; 
+            z-index: 10; 
+            backdrop-filter: blur(10px);
+        }
+        
+        .logo { display: flex; align-items: center; gap: 0.5rem; font-size: 1.3rem; font-weight: 700; cursor: pointer; }
+        .logo i { color: #38bdf8; }
+        
+        nav { display: flex; gap: 0.75rem; align-items: center; }
+        
+        .guide-btn { background: transparent; border: 1px solid #38bdf8; color: #38bdf8; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; }
+        .sell-navbar-btn { background-color: var(--accent); color: white; border: none; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3); }
+        
+        main { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; position: relative; z-index: 1; }
+        
+        .hero { text-align: center; margin-bottom: 3rem; padding: 1rem 0; }
+        .hero h1 { font-size: 2.3rem; margin-bottom: 0.75rem; color: #38bdf8; text-shadow: 0 2px 10px rgba(56, 189, 248, 0.2); }
+        .hero p { color: var(--text-muted); font-size: 1.1rem; }
+
+        .benefits-section { margin-bottom: 4rem; }
+        .benefits-section h2 { text-align: center; margin-bottom: 2rem; font-size: 1.6rem; color: #f8fafc; }
+        .benefits-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; }
+        .benefit-card { background: var(--bg-secondary); backdrop-filter: blur(8px); border: 1px solid var(--border); padding: 2rem 1.5rem; border-radius: 16px; text-align: center; transition: transform 0.3s; }
+        .benefit-card:hover { transform: translateY(-5px); border-color: #38bdf8; }
+        .benefit-card i { color: #38bdf8; margin-bottom: 1rem; width: 40px; height: 40px; }
+        .benefit-card h3 { margin-bottom: 0.5rem; font-size: 1.25rem; }
+        .benefit-card p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.5; }
+
+        .market-section h2 { margin-bottom: 1.5rem; font-size: 1.6rem; border-left: 4px solid var(--accent); padding-left: 0.5rem; }
+        .coupon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .coupon-card { background: var(--bg-secondary); backdrop-filter: blur(8px); border: 1px solid var(--border); border-radius: 16px; padding: 1.5rem; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; transition: all 0.3s; }
+        .coupon-card:hover { border-color: var(--success); transform: scale(1.02); }
+        .coupon-card::before, .coupon-card::after { content: ''; position: absolute; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; background-color: var(--bg-primary); border-radius: 50%; }
+        .coupon-card::before { left: -10px; border-right: 1px solid var(--border); }
+        .coupon-card::after { right: -10px; border-left: 1px solid var(--border); }
+        
+        .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem; }
+        .brand-name { font-size: 1.3rem; font-weight: 700; }
+        .discount-badge { background-color: rgba(56, 189, 248, 0.15); color: #38bdf8; padding: 0.3rem 0.6rem; border-radius: 6px; font-size: 0.85rem; font-weight: 600; border: 1px solid rgba(56, 189, 248, 0.3); }
+        .card-body { margin-bottom: 1.5rem; }
+        .coupon-val { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 0.4rem; }
+        .coupon-price { font-size: 1.6rem; font-weight: 700; color: var(--success); }
+        
+        .buy-btn { background-color: transparent; border: 1px solid var(--border); color: var(--text-main); padding: 0.6rem; border-radius: 8px; cursor: pointer; font-weight: 600; width: 100%; transition: all 0.2s; }
+        .buy-btn:hover { background-color: var(--success); border-color: var(--success); color: #000; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3); }
+        
+        /* Modal Base Style */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.7); backdrop-filter: blur(5px); justify-content: center; align-items: center; z-index: 100; padding: 1rem; }
+        .modal-content { background-color: #0f172a; border: 1px solid var(--border); border-radius: 16px; padding: 2rem; width: 100%; max-width: 460px; position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
+        .close-btn { position: absolute; top: 1rem; right: 1rem; background: none; border: none; color: var(--text-muted); cursor: pointer; }
+        .modal h3 { margin-bottom: 1.25rem; font-size: 1.4rem; color: #38bdf8; display: flex; align-items: center; gap: 0.5rem; }
+        
+        /* Form & Procedure Layouts */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted); }
+        .form-group input { width: 100%; padding: 0.75rem; background-color: var(--bg-primary); border: 1px solid var(--border); border-radius: 8px; color: white; font-size: 1rem; }
+        .submit-btn { width: 100%; background-color: var(--accent); color: white; border: none; padding: 0.75rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        
+        .fee-breakdown { background-color: rgba(15, 23, 42, 0.6); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem; border: 1px solid var(--border); }
+        .fee-row { display: flex; justify-content: space-between; margin-bottom: 0.5rem; }
+        .fee-row.total { border-top: 1px solid var(--border); padding-top: 0.5rem; font-weight: 700; color: var(--success); }
+        
+        /* Step Style for Procedure Guide */
+        .procedure-box { margin-bottom: 1.5rem; }
+        .procedure-box h4 { color: #f8fafc; font-size: 1.1rem; margin-bottom: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 0.25rem; }
+        .step-item { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; align-items: flex-start; }
+        .step-num { background: var(--accent); color: white; width: 22px; height: 22px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 0.8rem; font-weight: bold; flex-shrink: 0; margin-top: 2px; }
+        .step-text { color: var(--text-muted); font-size: 0.9rem; line-height: 1.4; }
+        .step-text strong { color: #f8fafc; }
+
+        .success-box { text-align: center; padding: 1rem; }
+        .code-display { background: #0b0f19; padding: 1rem; font-family: monospace; font-size: 1.3rem; letter-spacing: 2px; border: 1px dashed var(--accent); margin: 1.5rem 0; border-radius: 6px; color: #38bdf8; }
+        .loading-text { text-align: center; color: var(--text-muted); padding: 2rem; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-animation" id="bgAnimation"></div>
+
+    <header>
+        <div class="logo" onclick="location.reload()">
+            <i data-lucide="ticket"></i>
+            <span>EarnMyCoupon</span>
+        </div>
+        <nav>
+            <!-- NEW PROCEDURE / GUIDE BUTTON -->
+            <button class="guide-btn" onclick="openModal('guideModal')">
+                <i data-lucide="help-circle"></i> Buy/Sell Rules
+            </button>
+            <button class="sell-navbar-btn" onclick="openModal('sellModal')">
+                <i data-lucide="plus-circle"></i> Sell Coupon
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h1>Turn Unused Coupons Into Real Money</h1>
+            <p>List your codes instantly. Safe, secure, and fully automatic.</p>
+        </section>
+
+        <section class="benefits-section">
+            <h2>Why Choose EarnMyCoupon?</h2>
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <i data-lucide="wallet"></i>
+                    <h3>Extra Income</h3>
+                    <p>Don't let your unused gift cards or coupons expire. Sell them here and get instant cash layout.</p>
+                </div>
+                <div class="benefit-card">
+                    <i data-lucide="shield-check"></i>
+                    <h3>100% Secure</h3>
+                    <p>Buyers get codes immediately after payment. Sellers receive their money safely after platform cut.</p>
+                </div>
+                <div class="benefit-card">
+                    <i data-lucide="zap"></i>
+                    <h3>Instant Unlisting</h3>
+                    <p>As soon as a coupon is purchased, it is removed from the marketplace automatically to prevent double selling.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="market-section">
+            <h2>Live Marketplace Offers</h2>
+            <div id="loading" class="loading-text">🔄 Connecting to Live Excel Database...</div>
+            <div class="coupon-grid" id="couponGrid"></div>
+        </section>
+    </main>
+
+    <!-- NEW MODAL: HOW TO BUY & SELL PROCEDURE -->
+    <div class="modal" id="guideModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('guideModal')"><i data-lucide="x"></i></button>
+            <h3><i data-lucide="info"></i> How Market Works</h3>
+            
+            <!-- How to Buy Section -->
+            <div class="procedure-box">
+                <h4>🛒 How to Buy a Coupon</h4>
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Choose any deal from the <strong>Live Marketplace Offers</strong> section below.</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-text">Click on the <strong>Buy Code</strong> button mentioned on that coupon card.</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Complete the secure secure checkout transaction process instantly.</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">4</div>
+                    <div class="step-text">The system will instantly unlock and **Reveal the Secret Code** on your screen!</div>
+                </div>
+            </div>
+
+            <!-- How to Sell Section -->
+            <div class="procedure-box">
+                <h4>💰 How to Sell a Coupon</h4>
+                <div class="step-item">
+                    <div class="step-num">1</div>
+                    <div class="step-text">Click on the top right blue button named <strong>Sell Coupon</strong>.</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">2</div>
+                    <div class="step-text">Fill in the Brand name, Deal info, Expiry date, and your Selling Price.</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">3</div>
+                    <div class="step-text">Enter your <strong>Secret Coupon Code</strong> (this stays hidden from public database).</div>
+                </div>
+                <div class="step-item">
+                    <div class="step-num">4</div>
+                    <div class="step-text">Click <strong>Publish Live</strong>. Your card goes live, and money is cleared after a 10% platform fee.</div>
+                </div>
+            </div>
+            
+            <button class="submit-btn" onclick="closeModal('guideModal')">Got It, Thanks!</button>
+        </div>
+    </div>
+
+    <!-- SELL MODAL -->
+    <div class="modal" id="sellModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('sellModal')"><i data-lucide="x"></i></button>
+            <h3>Sell Your Coupon Code</h3>
+            <form id="sellForm" onsubmit="handleSellSubmit(event)">
+                <div class="form-group">
+                    <label>Brand Name</label>
+                    <input type="text" id="brand" placeholder="e.g. Myntra, Swiggy, Amazon" required>
+                </div>
+                <div class="form-group">
+                    <label>Offer Details</label>
+                    <input type="text" id="deal" placeholder="e.g. Flat Rs.500 Off, 25% Discount" required>
+                </div>
+                <div class="form-group">
+                    <label>Expiry Date</label>
+                    <input type="date" id="expiry" required>
+                </div>
+                <div class="form-group">
+                    <label>Your Selling Price ($)</label>
+                    <input type="number" id="price" min="1" step="0.01" placeholder="0.00" oninput="calculateFee(this.value)" required>
+                </div>
+                <div class="fee-breakdown">
+                    <div class="fee-row"><span>Platform Charge (10%):</span><span id="platformFee">-$0.00</span></div>
+                    <div class="fee-row total"><span>Your Payout:</span><span id="sellerEarnings">$0.00</span></div>
+                </div>
+                <div class="form-group">
+                    <label>Secret Coupon Code</label>
+                    <input type="text" id="code" placeholder="Hidden from buyers until paid" required>
+                </div>
+                <button type="submit" class="submit-btn" id="submitBtn">Publish Live</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHECKOUT MODAL -->
+    <div class="modal" id="checkoutModal">
+        <div class="modal-content" id="checkoutContent"></div>
+    </div>
+
+    <script>
+        const API_URL = "https://sheetdb.io/api/v1/cd3bszhezg3vz";
+        let activeCoupons = [];
+
+        function createBackgroundAnimation() {
+            const container = document.getElementById('bgAnimation');
+            const count = 15;
+            for (let i = 0; i < count; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bg-bubble';
+                const width = Math.random() * 60 + 30;
+                bubble.style.width = `${width}px`;
+                bubble.style.height = `${width * 0.6}px`;
+                bubble.style.left = `${Math.random() * 100}%`;
+                bubble.style.animationDelay = `${Math.random() * 10}s`;
+                bubble.style.animationDuration = `${Math.random() * 8 + 10}s`;
+                container.appendChild(bubble);
+            }
+        }
+
+        function init() {
+            lucide.createIcons();
+            createBackgroundAnimation();
+            fetchCoupons();
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        function calculateFee(val) {
+            const price = parseFloat(val) || 0;
+            document.getElementById('platformFee').innerText = `-$${(price * 0.1).toFixed(2)}`;
+            document.getElementById('sellerEarnings').innerText = `$${(price * 0.9).toFixed(2)}`;
+        }
+
+        async function fetchCoupons() {
+            document.getElementById('loading').style.display = 'block';
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                activeCoupons = data.filter(item => item.status === 'Active');
+                renderMarketplace();
+            } catch (err) {
+                console.error("Error loading database", err);
+            }
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function renderMarketplace() {
+            const grid = document.getElementById('couponGrid');
+            grid.innerHTML = '';
+            if(activeCoupons.length === 0) {
+                grid.innerHTML = `<p style="color:var(--text-muted); padding: 1rem 0; grid-column: 1/-1; text-align:center;">No active coupons available right now. Be the first to sell!</p>`;
+                return;
+            }
+            activeCoupons.forEach(coupon => {
+                const card = document.createElement('div');
+                card.className = 'coupon-card';
+                card.innerHTML = `
+                    <div class="card-header">
+                        <span class="brand-name">${coupon.brand}</span>
+                        <span class="discount-badge">${coupon.deal}</span>
+                    </div>
+                    <div class="card-body">
+                        <p class="coupon-val">Expires: ${coupon.expiry_date}</p>
+                        <p class="coupon-price">$${parseFloat(coupon.price).toFixed(2)}</p>
+                    </div>
+                    <button class="buy-btn" onclick="openCheckout('${coupon.id}')">Buy Code</button>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        async function handleSellSubmit(e) {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.innerText = "Publishing to Excel...";
+            btn.disabled = true;
+
+            const payload = {
+                data: [{
+                    id: "ID-" + Date.now(),
+                    brand: document.getElementById('brand').value,
+                    deal: document.getElementById('deal').value,
+                    price: document.getElementById('price').value,
+                    expiry_date: document.getElementById('expiry').value,
+                    coupon_code: document.getElementById('code').value,
+                    status: "Active"
+                }]
+            };
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    
